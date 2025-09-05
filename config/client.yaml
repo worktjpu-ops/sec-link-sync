@@ -1,0 +1,16 @@
+client:
+  server:
+    host: "127.0.0.1"
+    port: 8080
+  auth:
+    ak: "client-ak-001"
+    sk: "client-secret-key-001"
+  database:
+    host: "127.0.0.1"
+    port: 5432
+    user: "postgres"
+    password: "postgres"
+    database: "yl_client"
+  heartbeat:
+    interval: 10
+    timeout: 30
