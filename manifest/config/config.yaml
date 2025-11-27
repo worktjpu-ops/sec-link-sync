@@ -1,0 +1,53 @@
+server:
+  address: ":8808"
+  heartbeat:
+    interval: 10             # 心跳间隔（秒）
+    timeout: 30              # 心跳超时（秒）
+  signature:
+    timeout: 300             # 签名超时（秒）
+  auth:
+    store_id: "store-001"
+    ak: "client-ak-001"
+    sk: "client-secret-key-001"
+
+# 日志配置
+logger:
+  level: "debug"
+  path: "./logs"
+  file: "xh-flow.log"
+  rotation: "size"
+  rotationSize: "10MB"
+  rotationTime: "1d"
+  rotationCount: 7
+
+# Database.
+database:
+  logger:
+    level: "all"
+    stdout: true
+    Path: "resource/log/sql"
+
+  default:
+    link: "pgsql:postgres:security@tcp(localhost:5432)/nta?TimeZone=Asia/Shanghai&connect_timeout=5"
+    debug: true
+    charset: "utf8mb4" #数据库编码
+    dryRun: false #空跑
+    maxIdle: 10 #连接池最大闲置的连接数
+    maxOpen: 10 #连接池最大打开的连接数
+    maxLifetime: "30s" #(单位秒)连接对象可重复使用的时间长度
+
+
+# Redis 配置示例
+redis:
+  # 单实例配置
+  default:
+    address: redis:6379
+    db: 0
+    pass: "pQ7Xb1p26OF5H0n3"
+    idleTimeout: "60s" #连接最大空闲时间，使用时间字符串例如30s/1m/1d
+    maxConnLifetime: "90s" #连接最长存活时间，使用时间字符串例如30s/1m/1d
+    waitTimeout: "60s" #等待连接池连接的超时时间，使用时间字符串例如30s/1m/1d
+    dialTimeout: "30s" #TCP连接的超时时间，使用时间字符串例如30s/1m/1d
+    readTimeout: "30s" #TCP的Read操作超时时间，使用时间字符串例如30s/1m/1d
+    writeTimeout: "30s" #TCP的Write操作超时时间，使用时间字符串例如30s/1m/1d
+    maxActive: 100

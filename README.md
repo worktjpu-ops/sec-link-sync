@@ -14,7 +14,7 @@
 ## 项目结构
 
 ```
-yl-system/
+defu.com/tunnel/
 ├── cmd/
 │   ├── client/          # 客户端启动程序
 │   └── server/          # 服务器启动程序

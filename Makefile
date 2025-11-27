@@ -1,63 +1,34 @@
-.PHONY: build clean run-server run-client test init-db
+ROOT_DIR    = $(shell pwd)
+NAMESPACE   = "default"
+DEPLOY_NAME = "ylian_tunnel_cli"
+DOCKER_NAME = "ylian_tunnel_cli"
+SERVER_NAME = "ylian_tunnel_cli"
+DOCKER_COMPOSE=./../deploy_manager/docker-compose.yml
+NEED_CRON=true
+VERSION := 1.0.0
+VCS_REF := $(shell git rev-parse --short HEAD)
+BUILD_DATE := $(shell date +'%Y-%m-%dT%H:%M:%S%z')
+BUILT_IN_VAR_STR := $(shell echo '{"builtGit":"$(VCS_REF)","builtTime":"$(BUILD_DATE)","builtVersion":"$(VERSION)"}' | base64 -w 0)
+include .env
+export $(shell sed 's/=.*//' .env)
 
-# 构建项目
-build:
-	@echo "Building server..."
-	@go build -o bin/server cmd/server/main.go
-	@echo "Building client..."
-	@go build -o bin/client cmd/client/main.go
-	@echo "Build complete"
 
-# 清理构建文件
-clean:
-	@echo "Cleaning..."
-	@rm -rf bin/
-	@echo "Clean complete"
+# Build docker image.
+.PHONY: image
+image:
+	@docker build -f $(ROOT_DIR)/manifest/docker/Dockerfile \
+		--build-arg BUILD_DATE="$(BUILD_DATE)" \
+        --build-arg VCS_REF="$(VCS_REF)" \
+        --build-arg BUILD_VERSION="$(VERSION)" \
+        --build-arg BUILT_IN_VAR_STR="$(BUILT_IN_VAR_STR)" \
+		--build-arg DOCKER_NAME="$(DOCKER_NAME)" \
+        -t $(DOCKER_NAME):latest $(ROOT_DIR)
 
-# 运行服务器
-run-server:
-	@go run cmd/server/main.go
+.PHONY: image.push
+image.push: image
+	@docker save $(DOCKER_NAME):latest | ssh prod.yinglianai.cn 'docker load'
 
-# 运行客户端
-run-client:
-	@go run cmd/client/main.go
+.PHONY: restart
+restart: image
+	@docker compose -f $(DOCKER_COMPOSE) up -d $(SERVER_NAME) --build --remove-orphans --detach --force-recreate
 
-# 运行测试
-test:
-	@echo "Running tests..."
-	@go test ./...
-	@echo "Tests complete"
-
-# 初始化数据库
-init-db:
-	@echo "Initializing database..."
-	@psql -U postgres -f scripts/init_db.sql
-	@echo "Database initialized"
-
-# 下载依赖
-deps:
-	@echo "Downloading dependencies..."
-	@go mod tidy
-	@echo "Dependencies downloaded"
-
-# 格式化代码
-fmt:
-	@go fmt ./...
-
-# 静态检查
-lint:
-	@golangci-lint run
-
-# 帮助信息
-help:
-	@echo "Available commands:"
-	@echo "  build       - Build server and client"
-	@echo "  clean       - Clean build files"
-	@echo "  run-server  - Run server"
-	@echo "  run-client  - Run client"
-	@echo "  test        - Run tests"
-	@echo "  init-db     - Initialize database"
-	@echo "  deps        - Download dependencies"
-	@echo "  fmt         - Format code"
-	@echo "  lint        - Run linter"
-	@echo "  help        - Show this help"
