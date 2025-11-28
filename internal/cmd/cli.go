@@ -2,14 +2,12 @@ package cmd
 
 import (
 	"context"
-	"defu.com/tunnel/internal/consts"
 	"defu.com/tunnel/internal/logic/client"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gcmd"
 	"github.com/gogf/gf/v2/os/gproc"
 	"os"
 	"sync"
-	"time"
 )
 
 var (
@@ -29,18 +27,10 @@ var (
 			cli := client.NewClient(ctx)
 
 			// 启动客户端
-			if err := cli.Start(); err != nil {
-				g.Log().Fatalf(ctx, "Client failed to start: %v", err)
-			}
-
-			// 启动后发送测试业务消息
+			wg.Add(1)
 			go func() {
-				time.Sleep(2 * time.Second)
-				if err := cli.SendBusinessMessage(consts.ActionTest, map[string]interface{}{
-					"test": "data",
-				}); err != nil {
-					g.Log().Errorf(ctx, "Failed to send business message: %v", err)
-				}
+				defer wg.Done()
+				cli.Run()
 			}()
 
 			gproc.AddSigHandlerShutdown(func(sig os.Signal) {

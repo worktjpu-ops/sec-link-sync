@@ -1,20 +1,24 @@
 server:
-  address: ":8808"
+  address: "ylian_tunnel:8808"
   heartbeat:
     interval: 10             # 心跳间隔（秒）
     timeout: 30              # 心跳超时（秒）
   signature:
     timeout: 300             # 签名超时（秒）
   auth:
-    store_id: "store-001"
-    ak: "client-ak-001"
-    sk: "client-secret-key-001"
+    store_id: 1060
+    ak: "cc179fc0-204b-4b70-84ac-d5fdbcb20037"
+    sk: "45b4ec84-7299-4627-8ec0-616b9e0fc6ce"
+
+task:
+  interval: 10             # 任务间隔（秒）
+  timeout: 300             # 任务超时（秒）
 
 # 日志配置
 logger:
   level: "debug"
   path: "./logs"
-  file: "xh-flow.log"
+  file: "default.log"
   rotation: "size"
   rotationSize: "10MB"
   rotationTime: "1d"

@@ -17,7 +17,7 @@ type Message struct {
 
 // AuthRequest 认证请求
 type AuthRequest struct {
-	StoreID string `json:"store_id"`
+	StoreID int `json:"store_id"`
 }
 
 // AuthResponse 认证响应
@@ -33,13 +33,16 @@ type Heartbeat struct {
 
 // BusinessRequest 业务请求
 type BusinessRequest struct {
+	UUID   string        `json:"uuid"`
 	Action consts.Action `json:"action"`
 	Data   interface{}   `json:"data"`
 }
 
 // BusinessResponse 业务响应
 type BusinessResponse struct {
-	Success bool        `json:"success"`
-	Message string      `json:"message"`
-	Data    interface{} `json:"data,omitempty"`
+	UUID    string            `json:"uuid"`
+	Action  consts.Action     `json:"action"`
+	Status  consts.TaskStatus `json:"status"`
+	Message string            `json:"message"`
+	Data    interface{}       `json:"data,omitempty"`
 }

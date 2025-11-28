@@ -1,4 +1,4 @@
-package protocol
+package client
 
 import (
 	"bufio"
@@ -17,37 +17,32 @@ import (
 
 // ClientHandler 协议处理器
 type ClientHandler struct {
-	ctx    context.Context
-	signer crypto.Signer
-
-	ak          string
-	sk          string
-	storeId     string
+	ctx         context.Context
+	signer      crypto.Signer
+	auth        *model.Auth
 	signTimeout int64
 }
 
 // NewHandler 创建新的协议处理器
-func NewHandler(ctx context.Context, signer crypto.Signer) *ClientHandler {
+func NewHandler(ctx context.Context, signer crypto.Signer, auth *model.Auth) *ClientHandler {
 	return &ClientHandler{
 		ctx:         ctx,
 		signer:      signer,
-		ak:          g.Cfg().MustGet(ctx, "server.auth.ak").String(),
-		sk:          g.Cfg().MustGet(ctx, "server.auth.sk").String(),
-		storeId:     g.Cfg().MustGet(ctx, "server.auth.store_id").String(),
+		auth:        auth,
 		signTimeout: g.Cfg().MustGet(ctx, "server.signature.timeout", 100).Int64(),
 	}
 }
 
 // SendMessage 发送消息
 func (h *ClientHandler) SendMessage(conn net.Conn, msgType consts.MessageType, body interface{}) error {
-	msg, err := h.NewMessage(h.ak, msgType, body)
+	msg, err := h.NewMessage(h.auth.Ak, msgType, body)
 	if err != nil {
 		return gerror.Wrap(err, "failed to create message")
 	}
 
 	// 生成签名
 	signatureData := crypto.GenerateSignatureData(msg.Timestamp, msg.Nonce, msg.Body)
-	msg.Signature = h.signer.Sign(signatureData, h.sk)
+	msg.Signature = h.signer.Sign(signatureData, h.auth.Sk)
 
 	// 序列化消息
 	data, err := json.Marshal(msg)
@@ -55,6 +50,7 @@ func (h *ClientHandler) SendMessage(conn net.Conn, msgType consts.MessageType, b
 		return gerror.Wrap(err, "failed to marshal message")
 	}
 
+	g.Log().Infof(h.ctx, "[Handler] Server send message: %s", string(data))
 	// 发送消息
 	writer := bufio.NewWriter(conn)
 	_, err = writer.WriteString(string(data) + "\n")
