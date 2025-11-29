@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/gtime"
 	"github.com/google/uuid"
 	"net"
 	"sync"
@@ -18,13 +19,15 @@ import (
 
 // YLConn 与服务器的连接
 type YLConn struct {
-	ctx        context.Context
-	conn       net.Conn
-	signer     crypto.Signer
-	handler    *ClientHandler
-	stopChan   chan struct{}
-	cancelChan chan struct{}
-	wg         sync.WaitGroup
+	ctx             context.Context
+	conn            net.Conn
+	signer          crypto.Signer
+	handler         *ClientHandler
+	stopChan        chan struct{}
+	cancelChan      chan struct{}
+	wg              sync.WaitGroup
+	firstConnAt     int64
+	lastHeartBeatAt int64
 
 	heartbeatInterval int64
 	heartbeatTimeout  int64
@@ -43,13 +46,14 @@ func NewYLConn(ctx context.Context, conn net.Conn) *YLConn {
 	handler := NewHandler(ctx, signer, auth)
 
 	return &YLConn{
-		ctx:        ctx,
-		conn:       conn,
-		signer:     signer,
-		handler:    handler,
-		stopChan:   make(chan struct{}),
-		cancelChan: make(chan struct{}),
-		wg:         sync.WaitGroup{},
+		ctx:         ctx,
+		conn:        conn,
+		signer:      signer,
+		handler:     handler,
+		stopChan:    make(chan struct{}),
+		cancelChan:  make(chan struct{}),
+		wg:          sync.WaitGroup{},
+		firstConnAt: gtime.Now().Unix(),
 
 		heartbeatInterval: g.Cfg().MustGet(ctx, "server.heartbeat.interval").Int64(),
 		heartbeatTimeout:  g.Cfg().MustGet(ctx, "server.heartbeat.timeout").Int64(),
@@ -157,6 +161,7 @@ func (c *YLConn) handleMessages() {
 					g.Log().Errorf(c.ctx, "[handleMessages] Failed to unmarshal heartbeat: %v", err)
 					continue
 				}
+				c.lastHeartBeatAt = gtime.Now().Unix()
 
 				g.Log().Infof(c.ctx, "[handleMessages] Received heartbeat response: %#v", heartbeat)
 
@@ -190,6 +195,23 @@ func (c *YLConn) startHeartbeat() {
 		case <-c.stopChan:
 			return
 		case <-ticker.C:
+			// 检查是否超时
+			if c.lastHeartBeatAt == 0 {
+				if c.firstConnAt+c.heartbeatTimeout < gtime.Now().Unix() {
+					g.Log().Errorf(c.ctx, "[startHeartbeat] Heartbeat timeout, last heartbeat at: %v", time.Unix(c.lastHeartBeatAt, 0))
+					// 尝试重新连接
+					c.Cancel()
+					return
+				}
+			} else {
+				if c.lastHeartBeatAt+c.heartbeatTimeout < gtime.Now().Unix() {
+					g.Log().Errorf(c.ctx, "[startHeartbeat] Heartbeat timeout, last heartbeat at: %v", time.Unix(c.lastHeartBeatAt, 0))
+					// 尝试重新连接
+					c.Cancel()
+					return
+				}
+			}
+
 			body := model.Heartbeat{
 				Status: consts.HeartStatusOk,
 			}
@@ -230,6 +252,21 @@ func (c *YLConn) startTask() {
 				c.Cancel()
 			}
 			return
+			//default:
+			//
+			//	businessReq := &model.BusinessRequest{
+			//		UUID:   uuid.New().String(),
+			//		Action: consts.ActionTest,
+			//		Data: map[string]interface{}{
+			//			"test": "data",
+			//		},
+			//	}
+			//	// 调用回调函数处理业务逻辑
+			//	resp, err := service.Callback().HandleBusiness(c.ctx, businessReq, c.auth.StoreId)
+			//	if err != nil {
+			//		g.Log().Errorf(c.ctx, "[Handler] Business request failed: %v", err)
+			//	}
+			//	g.Log().Infof(c.ctx, "[Handler] Business request: %+v", resp)
 		}
 	}
 }
@@ -244,7 +281,7 @@ func (c *YLConn) HandleBusiness(msg *model.Message) error {
 	g.Log().Infof(c.ctx, "[Handler] Client business: %+v", businessReq)
 
 	// 调用回调函数处理业务逻辑
-	resp, err := service.Callback().HandleBusiness(c.ctx, businessReq)
+	resp, err := service.Callback().HandleBusiness(c.ctx, businessReq, c.auth.StoreId)
 	if err != nil {
 		g.Log().Errorf(c.ctx, "[Handler] Business request failed: %v", err)
 	}

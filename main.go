@@ -1,7 +1,9 @@
 package main
 
 import (
-	_ "defu.com/tunnel/utils/pgsql"
+	//_ "github.com/denisenkom/go-mssqldb"
+
+	_ "defu.com/tunnel/utils/mssql"
 
 	_ "defu.com/tunnel/internal/logic"
 

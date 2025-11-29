@@ -7,7 +7,7 @@ import (
 
 type (
 	ICallback interface {
-		HandleBusiness(ctx context.Context, req *model.BusinessRequest) (*model.BusinessResponse, error)
+		HandleBusiness(ctx context.Context, req *model.BusinessRequest, storeId int) (*model.BusinessResponse, error)
 		HandleBusinessResponse(ctx context.Context, req *model.BusinessResponse) error
 	}
 )
