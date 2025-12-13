@@ -96,11 +96,11 @@ func (c *YLConn) Start() error {
 	}()
 
 	// 启动后发送测试业务消息
-	c.wg.Add(1)
-	go func() {
-		defer c.wg.Done()
-		c.startTask()
-	}()
+	//c.wg.Add(1)
+	//go func() {
+	//	defer c.wg.Done()
+	//	c.startTask()
+	//}()
 
 	return nil
 }
@@ -166,12 +166,12 @@ func (c *YLConn) handleMessages() {
 				g.Log().Infof(c.ctx, "[handleMessages] Received heartbeat response: %#v", heartbeat)
 
 			case consts.BusinessReq:
-				if err := c.HandleBusiness(msg); err != nil {
+				if err := c.HandleSrvReq(msg); err != nil {
 					g.Log().Errorf(c.ctx, "[handleMessages] Failed to handle business: %v", err)
 					return
 				}
 			case consts.BusinessResp:
-				if err := c.HandleBusinessResponse(msg); err != nil {
+				if err := c.HandleSrvResp(msg); err != nil {
 					g.Log().Errorf(c.ctx, "[handleMessages] Failed to handle business response: %v", err)
 					return
 				}
@@ -262,7 +262,7 @@ func (c *YLConn) startTask() {
 			//		},
 			//	}
 			//	// 调用回调函数处理业务逻辑
-			//	resp, err := service.Callback().HandleBusiness(c.ctx, businessReq, c.auth.StoreId)
+			//	resp, err := service.Callback().HandleSrvReq(c.ctx, businessReq, c.auth.StoreId)
 			//	if err != nil {
 			//		g.Log().Errorf(c.ctx, "[Handler] Business request failed: %v", err)
 			//	}
@@ -271,8 +271,8 @@ func (c *YLConn) startTask() {
 	}
 }
 
-// HandleBusiness 处理业务消息
-func (c *YLConn) HandleBusiness(msg *model.Message) error {
+// HandleSrvReq 处理业务消息
+func (c *YLConn) HandleSrvReq(msg *model.Message) error {
 	var businessReq *model.BusinessRequest
 	if err := json.Unmarshal(msg.Body, &businessReq); err != nil {
 		return gerror.Wrap(err, "failed to unmarshal business request")
@@ -281,7 +281,7 @@ func (c *YLConn) HandleBusiness(msg *model.Message) error {
 	g.Log().Infof(c.ctx, "[Handler] Client business: %+v", businessReq)
 
 	// 调用回调函数处理业务逻辑
-	resp, err := service.Callback().HandleBusiness(c.ctx, businessReq, c.auth.StoreId)
+	resp, err := service.Callback().HandleSrvReq(c.ctx, businessReq, c.auth.StoreId)
 	if err != nil {
 		g.Log().Errorf(c.ctx, "[Handler] Business request failed: %v", err)
 	}
@@ -290,8 +290,8 @@ func (c *YLConn) HandleBusiness(msg *model.Message) error {
 	return c.handler.SendMessage(c.conn, consts.BusinessResp, resp)
 }
 
-// HandleBusinessResponse 处理业务消息
-func (c *YLConn) HandleBusinessResponse(msg *model.Message) error {
+// HandleSrvResp 处理业务消息
+func (c *YLConn) HandleSrvResp(msg *model.Message) error {
 	var businessResp *model.BusinessResponse
 	if err := json.Unmarshal(msg.Body, &businessResp); err != nil {
 		return gerror.Wrap(err, "failed to unmarshal business response")
@@ -300,7 +300,7 @@ func (c *YLConn) HandleBusinessResponse(msg *model.Message) error {
 	g.Log().Infof(c.ctx, "[Handler] Client business response: %+v", businessResp)
 
 	// 调用回调函数处理业务逻辑
-	if err := service.Callback().HandleBusinessResponse(c.ctx, businessResp); err != nil {
+	if err := service.Callback().HandleSrvResp(c.ctx, businessResp); err != nil {
 		g.Log().Errorf(c.ctx, "[Handler] Business response failed: %v", err)
 		return err
 	}

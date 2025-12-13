@@ -11,7 +11,6 @@
 - **连接管理**: 服务器端连接池管理
 - **定时任务**: 服务器可定时向客户端发送业务消息
 
-
 ```sql
 IF EXISTS (SELECT 1 FROM sys.tables WHERE name = 'df_store_task' AND schema_id = SCHEMA_ID('dbo'))
 BEGIN
@@ -42,4 +41,15 @@ GO
 ```shell
 
 gf gen dao -l "mssql:fy:a@12345678@tcp(106.53.201.152:1433)/UCdfsp?" -t df_store_task --removePrefix df_ -j Snake
+
+gf gen dao -l "mssql:fy:a@12345678@tcp(106.53.201.152:1433)/UCdfsp?" -t StorHouse -j Snake
+gf gen dao -l "mssql:fy:a@12345678@tcp(106.53.201.152:1433)/UCdfsp?" -t Units -j Snake
+gf gen dao -l "mssql:fy:a@12345678@tcp(106.53.201.152:1433)/UCdfsp?" -t Employee -j Snake
+gf gen dao -l "mssql:fy:a@12345678@tcp(106.53.201.152:1433)/UCdfsp?" -t Product -j Snake
+gf gen dao -l "mssql:fy:a@12345678@tcp(106.53.201.152:1433)/UCdfsp?" -t ProductPrice -j Snake
+gf gen dao -l "mssql:fy:a@12345678@tcp(106.53.201.152:1433)/UCdfsp?" -t CommonInfo -j Snake
+gf gen dao -l "mssql:fy:a@12345678@tcp(106.53.201.152:1433)/UCdfsp?" -t MasterBill -j Snake
+gf gen dao -l "mssql:fy:a@12345678@tcp(106.53.201.152:1433)/UCdfsp?" -t MasterBillDft -j Snake
+gf gen dao -l "mssql:fy:a@12345678@tcp(106.53.201.152:1433)/UCdfsp?" -t ListSale -j Snake
+gf gen dao -l "mssql:fy:a@12345678@tcp(106.53.201.152:1433)/UCdfsp?" -t ListSaleDft -j Snake
 ```

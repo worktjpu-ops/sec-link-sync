@@ -2,9 +2,11 @@ package client
 
 import (
 	"context"
+	"defu.com/tunnel/internal/service"
 	"github.com/gogf/gf/v2/frame/g"
 	"net"
 	"sync"
+	"time"
 )
 
 // Client TCP客户端
@@ -32,6 +34,11 @@ func (c *Client) Stop() error {
 
 // Run 启动客户端
 func (c *Client) Run() {
+	c.wg.Add(1)
+	go func() {
+		defer c.wg.Done()
+		c.delTasks()
+	}()
 	for {
 		select {
 		case <-c.ctx.Done():
@@ -72,5 +79,32 @@ func (c *Client) reconnect() {
 		return
 	case <-ylConn.Done():
 		return
+	}
+}
+
+func (c *Client) delTasks() {
+	interval := g.Cfg().MustGet(c.ctx, "task.interval", 30).Int64() * 10
+	ticker := time.NewTicker(time.Duration(interval) * time.Second)
+	defer ticker.Stop()
+
+	err := service.StoreTask().DeleteExpiredTasks(c.ctx)
+	if err != nil {
+		g.Log().Errorf(c.ctx, "[Client] Failed to delete expired tasks: %v", err)
+	}
+
+	for {
+		select {
+		case <-c.stopChan:
+			return
+		case <-c.ctx.Done():
+			return
+		case <-ticker.C:
+
+			err := service.StoreTask().DeleteExpiredTasks(c.ctx)
+			if err != nil {
+				g.Log().Errorf(c.ctx, "[Client] Failed to delete expired tasks: %v", err)
+				continue
+			}
+		}
 	}
 }

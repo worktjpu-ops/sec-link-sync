@@ -26,7 +26,7 @@ func NewCallback() *sCallback {
 	return &sCallback{}
 }
 
-func (s *sCallback) HandleBusiness(ctx context.Context, req *model.BusinessRequest, storeId int) (*model.BusinessResponse, error) {
+func (s *sCallback) HandleSrvReq(ctx context.Context, req *model.BusinessRequest, storeId int) (*model.BusinessResponse, error) {
 	out := &model.BusinessResponse{
 		UUID:   req.UUID,
 		Action: req.Action,
@@ -38,12 +38,6 @@ func (s *sCallback) HandleBusiness(ctx context.Context, req *model.BusinessReque
 		err := dao.StoreTask.Ctx(ctx).Where(dao.StoreTask.Columns().TaskId, req.UUID).Scan(&res)
 		if err != nil {
 			return err
-		}
-		if res != nil && res.Status == consts.TaskStatusProcessed {
-			g.Log().Errorf(ctx, "[Callback] task %v has been processed, ignore", req.UUID)
-			out.Status = res.Status
-			out.Message = "task has been processed"
-			return nil
 		}
 		if res == nil {
 			task := do.StoreTask{
@@ -62,11 +56,17 @@ func (s *sCallback) HandleBusiness(ctx context.Context, req *model.BusinessReque
 			}
 		}
 		// todo 处理任务, 这里可以根据任务操作进行不同的处理
-		out.Status = consts.TaskStatusProcessed
-		out.Message = "task processed"
+		resp, err := service.TaskDispatcher().Dispatch(ctx, req, storeId)
+		if err != nil {
+			return err
+		}
+		out = resp
 		// 更新任务响应数据
 		data := &do.StoreTask{
-			Resp:   gconv.String(out),
+			Resp: gconv.String(model.BusinessResponse{
+				Status:  out.Status,
+				Message: out.Message,
+			}),
 			RespAt: gtime.Now(),
 			Status: out.Status,
 		}
@@ -81,7 +81,10 @@ func (s *sCallback) HandleBusiness(ctx context.Context, req *model.BusinessReque
 	}
 	return out, nil
 }
-func (s *sCallback) HandleBusinessResponse(ctx context.Context, req *model.BusinessResponse) error {
+func (s *sCallback) HandleSrvResp(ctx context.Context, req *model.BusinessResponse) error {
+	if req == nil {
+		return nil
+	}
 	errTx := dao.StoreTask.Transaction(ctx, func(ctx context.Context, tx gdb.TX) error {
 		var res *entity.StoreTask
 		// 查询任务
