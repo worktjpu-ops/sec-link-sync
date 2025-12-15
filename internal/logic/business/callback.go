@@ -56,7 +56,7 @@ func (s *sCallback) HandleSrvReq(ctx context.Context, req *model.BusinessRequest
 			}
 		}
 		// todo 处理任务, 这里可以根据任务操作进行不同的处理
-		resp, err := service.TaskDispatcher().Dispatch(ctx, req, storeId)
+		resp, err := service.TaskDispatcher().DispatchSrvReq(ctx, req, storeId)
 		if err != nil {
 			return err
 		}

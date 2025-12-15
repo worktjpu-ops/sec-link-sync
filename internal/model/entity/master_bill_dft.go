@@ -10,72 +10,72 @@ import (
 
 // Masterbilldft is the golang structure for table MasterBillDft.
 type Masterbilldft struct {
-	Autoid              int         `json:"auto_id"                orm:"AutoID"               ` //
+	Autoid              int         `json:"auto_id"                orm:"AutoID"               ` // 自动编号
 	SId                 int         `json:"s_id"                   orm:"s_ID"                 ` //
-	StorSyb             int         `json:"stor_syb"               orm:"Stor_Syb"             ` //
-	SSyb                int         `json:"s_syb"                  orm:"s_Syb"                ` //
-	Billtype            int         `json:"bill_type"              orm:"BillType"             ` //
+	StorSyb             int         `json:"stor_syb"               orm:"Stor_Syb"             ` // 单据类影响标志（0、正常库存 1、委托 2、受托）
+	SSyb                int         `json:"s_syb"                  orm:"s_Syb"                ` // 状态（0系统 1增加 -1删除）
+	Billtype            int         `json:"bill_type"              orm:"BillType"             ` // 单据类型
 	Logindate           string      `json:"login_date"             orm:"LoginDate"            ` //
-	Billdate            string      `json:"bill_date"              orm:"BillDate"             ` //
-	Billtime            string      `json:"billtime"               orm:"Billtime"             ` //
-	Billsn              string      `json:"bill_sn"                orm:"BillSN"               ` //
-	Abst                string      `json:"abst"                   orm:"Abst"                 ` //
-	Remark              string      `json:"remark"                 orm:"Remark"               ` //
-	UnitId              int         `json:"unit_id"                orm:"Unit_ID"              ` //
-	AreaId              int         `json:"area_id"                orm:"Area_ID"              ` //
-	EmpId               int         `json:"emp_id"                 orm:"Emp_ID"               ` //
-	DeptId              int         `json:"dept_id"                orm:"Dept_ID"              ` //
-	SinId               int         `json:"s_in_id"                orm:"SIn_ID"               ` //
-	SoutId              int         `json:"s_out_id"               orm:"SOut_ID"              ` //
-	OperId              int         `json:"oper_id"                orm:"Oper_ID"              ` //
-	Operdate            string      `json:"oper_date"              orm:"OperDate"             ` //
-	AuditId             int         `json:"audit_id"               orm:"Audit_ID"             ` //
-	Auditdate           string      `json:"audit_date"             orm:"AuditDate"            ` //
-	LyuserId            int         `json:"ly_user_id"             orm:"LYUser_ID"            ` //
-	Pcmoney             float64     `json:"pc_money"               orm:"PCMoney"              ` //
-	Sumnumber           float64     `json:"sum_number"             orm:"SumNumber"            ` //
-	Datelimit           string      `json:"date_limit"             orm:"DateLimit"            ` //
-	DateYq              string      `json:"date_yq"                orm:"Date_YQ"              ` //
+	Billdate            string      `json:"bill_date"              orm:"BillDate"             ` // 单据日期
+	Billtime            string      `json:"billtime"               orm:"Billtime"             ` // 单据时间
+	Billsn              string      `json:"bill_sn"                orm:"BillSN"               ` // 单据编号
+	Abst                string      `json:"abst"                   orm:"Abst"                 ` // 摘要
+	Remark              string      `json:"remark"                 orm:"Remark"               ` // 备注
+	UnitId              int         `json:"unit_id"                orm:"Unit_ID"              ` // 往来单位ID
+	AreaId              int         `json:"area_id"                orm:"Area_ID"              ` // 往来单位区域ID
+	EmpId               int         `json:"emp_id"                 orm:"Emp_ID"               ` // 经办人ID
+	DeptId              int         `json:"dept_id"                orm:"Dept_ID"              ` // 经办人部门ID
+	SinId               int         `json:"s_in_id"                orm:"SIn_ID"               ` // 入库仓库ID
+	SoutId              int         `json:"s_out_id"               orm:"SOut_ID"              ` // 出库仓库ID
+	OperId              int         `json:"oper_id"                orm:"Oper_ID"              ` // 制单人ID
+	Operdate            string      `json:"oper_date"              orm:"OperDate"             ` // 制单日期
+	AuditId             int         `json:"audit_id"               orm:"Audit_ID"             ` // 审核人ID
+	Auditdate           string      `json:"audit_date"             orm:"AuditDate"            ` // 审核日期
+	LyuserId            int         `json:"ly_user_id"             orm:"LYUser_ID"            ` // 领用人ID
+	Pcmoney             float64     `json:"pc_money"               orm:"PCMoney"              ` // 赔偿金额
+	Sumnumber           float64     `json:"sum_number"             orm:"SumNumber"            ` // 总数量
+	Datelimit           string      `json:"date_limit"             orm:"DateLimit"            ` // 日期限制
+	DateYq              string      `json:"date_yq"                orm:"Date_YQ"              ` // 日期范围
 	Qxwar               int         `json:"qx_war"                 orm:"QXWar"                ` //
-	YhMoney             float64     `json:"yh_money"               orm:"YH_Money"             ` //
-	YsyfMoney           float64     `json:"ysyf_money"             orm:"YSYF_Money"           ` //
-	ActId               int         `json:"act_id"                 orm:"Act_ID"               ` //
-	ActMoney            float64     `json:"act_money"              orm:"Act_Money"            ` //
-	CardMoney           float64     `json:"card_money"             orm:"Card_Money"           ` //
-	YsyfRemain          float64     `json:"ysyf_remain"            orm:"YSYF_Remain"          ` //
-	Summoney            float64     `json:"sum_money"              orm:"SumMoney"             ` //
-	Sumdismoney         float64     `json:"sum_dis_money"          orm:"SumDisMoney"          ` //
-	Sumtaxmoney         float64     `json:"sum_tax_money"          orm:"SumTaxMoney"          ` //
-	YusYufMoney         float64     `json:"yus_yuf_money"          orm:"YUS_YUF_Money"        ` //
-	Jsmoney             float64     `json:"js_money"               orm:"JSMoney"              ` //
+	YhMoney             float64     `json:"yh_money"               orm:"YH_Money"             ` // 优惠金额
+	YsyfMoney           float64     `json:"ysyf_money"             orm:"YSYF_Money"           ` // 应收应付金额
+	ActId               int         `json:"act_id"                 orm:"Act_ID"               ` // 会计科目ID
+	ActMoney            float64     `json:"act_money"              orm:"Act_Money"            ` // 收款金额
+	CardMoney           float64     `json:"card_money"             orm:"Card_Money"           ` // 储值卡支付金额
+	YsyfRemain          float64     `json:"ysyf_remain"            orm:"YSYF_Remain"          ` // 应收应付余额
+	Summoney            float64     `json:"sum_money"              orm:"SumMoney"             ` // 总金额
+	Sumdismoney         float64     `json:"sum_dis_money"          orm:"SumDisMoney"          ` // 折后金额
+	Sumtaxmoney         float64     `json:"sum_tax_money"          orm:"SumTaxMoney"          ` // 含税金额
+	YusYufMoney         float64     `json:"yus_yuf_money"          orm:"YUS_YUF_Money"        ` // 预收预付金额
+	Jsmoney             float64     `json:"js_money"               orm:"JSMoney"              ` // 结算金额
 	Writejsbill         int         `json:"write_js_bill"          orm:"WriteJSBill"          ` //
-	Period              int         `json:"period"                 orm:"Period"               ` //
-	Invoicetype         string      `json:"invoice_type"           orm:"InvoiceType"          ` //
-	Invoicetypeno       string      `json:"invoice_type_no"        orm:"InvoiceTypeNO"        ` //
-	Invoicetypemoney    float64     `json:"invoice_type_money"     orm:"InvoiceTypeMoney"     ` //
-	Billstate           int         `json:"bill_state"             orm:"BillState"            ` //
-	Transcount          int         `json:"trans_count"            orm:"TransCount"           ` //
-	Lasttranstime       *gtime.Time `json:"last_trans_time"        orm:"LastTransTime"        ` //
-	Guid                string      `json:"guid"                   orm:"GUID"                 ` //
-	Posguid             string      `json:"posguid"                orm:"POSGUID"              ` //
-	Swaptype            int         `json:"swap_type"              orm:"SwapType"             ` //
-	Tmpsyb              int         `json:"tmp_syb"                orm:"tmpSyb"               ` //
-	VipId               int         `json:"vip_id"                 orm:"VIP_ID"               ` //
-	Discount            float64     `json:"discount"               orm:"Discount"             ` //
-	Integralall         float64     `json:"integral_all"           orm:"IntegralAll"          ` //
-	Change              float64     `json:"change"                 orm:"Change"               ` //
-	Paymoney            float64     `json:"pay_money"              orm:"PayMoney"             ` //
-	Handnextid          int         `json:"hand_next_id"           orm:"HandNextID"           ` //
-	Billdatetime        *gtime.Time `json:"bill_datetime"          orm:"BillDatetime"         ` //
-	Unitsysyf           float64     `json:"units_ysyf"             orm:"UnitsYSYF"            ` //
-	Prttimes            int         `json:"prt_times"              orm:"PrtTimes"             ` //
-	Track               bool        `json:"track"                  orm:"Track"                ` //
-	Sumdiffmoney        float64     `json:"sum_diff_money"         orm:"SumDiffMoney"         ` //
-	YhDiscount          float64     `json:"yh_discount"            orm:"Yh_Discount"          ` //
-	Unipayno            string      `json:"unipay_no"              orm:"UnipayNo"             ` //
-	Remarktype          string      `json:"remark_type"            orm:"RemarkType"           ` //
-	Teamno              int         `json:"team_no"                orm:"TeamNo"               ` //
-	Dzsign              bool        `json:"dz_sign"                orm:"DZSign"               ` //
+	Period              int         `json:"period"                 orm:"Period"               ` // 会计期间
+	Invoicetype         string      `json:"invoice_type"           orm:"InvoiceType"          ` // 凭证类别
+	Invoicetypeno       string      `json:"invoice_type_no"        orm:"InvoiceTypeNO"        ` // 发票号
+	Invoicetypemoney    float64     `json:"invoice_type_money"     orm:"InvoiceTypeMoney"     ` // 发票金额
+	Billstate           int         `json:"bill_state"             orm:"BillState"            ` // 单据状态
+	Transcount          int         `json:"trans_count"            orm:"TransCount"           ` // 上传次数
+	Lasttranstime       *gtime.Time `json:"last_trans_time"        orm:"LastTransTime"        ` // 最后上传时间
+	Guid                string      `json:"guid"                   orm:"GUID"                 ` // 流水号
+	Posguid             string      `json:"posguid"                orm:"POSGUID"              ` // 门店流水号
+	Swaptype            int         `json:"swap_type"              orm:"SwapType"             ` // 转换类型
+	Tmpsyb              int         `json:"tmp_syb"                orm:"tmpSyb"               ` // 临时标志（信用额度），用于过账时客户端交互的回答（信用额度），用于过账时客户端交互的回答
+	VipId               int         `json:"vip_id"                 orm:"VIP_ID"               ` // 会员卡ID
+	Discount            float64     `json:"discount"               orm:"Discount"             ` // 折扣
+	Integralall         float64     `json:"integral_all"           orm:"IntegralAll"          ` // 累积积分
+	Change              float64     `json:"change"                 orm:"Change"               ` // 换货数量
+	Paymoney            float64     `json:"pay_money"              orm:"PayMoney"             ` // 付款金额
+	Handnextid          int         `json:"hand_next_id"           orm:"HandNextID"           ` // 交班下一ID
+	Billdatetime        *gtime.Time `json:"bill_datetime"          orm:"BillDatetime"         ` // 单据日期
+	Unitsysyf           float64     `json:"units_ysyf"             orm:"UnitsYSYF"            ` // 往来应收应付
+	Prttimes            int         `json:"prt_times"              orm:"PrtTimes"             ` // 打印次数
+	Track               bool        `json:"track"                  orm:"Track"                ` // 价格跟踪
+	Sumdiffmoney        float64     `json:"sum_diff_money"         orm:"SumDiffMoney"         ` // 总差价
+	YhDiscount          float64     `json:"yh_discount"            orm:"Yh_Discount"          ` // 优惠折扣
+	Unipayno            string      `json:"unipay_no"              orm:"UnipayNo"             ` // 往来付款账号
+	Remarktype          string      `json:"remark_type"            orm:"RemarkType"           ` // 备注类型
+	Teamno              int         `json:"team_no"                orm:"TeamNo"               ` // 对账组号
+	Dzsign              bool        `json:"dz_sign"                orm:"DZSign"               ` // 对账标识
 	Makeufidapz         string      `json:"make_ufida_pz"          orm:"MakeUfidaPZ"          ` //
 	Ufidapzh            string      `json:"ufida_pzh"              orm:"UfidaPZH"             ` //
 	Ufidapzh2           string      `json:"ufida_pzh_2"            orm:"UfidaPZH2"            ` //

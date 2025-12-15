@@ -12,18 +12,23 @@ type (
 		HandleSrvResp(ctx context.Context, req *model.BusinessResponse) error
 	}
 
-	// ITaskHandler 任务处理接口
-	ITaskHandler interface {
+	IStoreTask interface {
+		DeleteExpiredTasks(ctx context.Context) error
+	}
+
+	// ISrvReqHandler 任务处理接口
+	ISrvReqHandler interface {
 		Handle(ctx context.Context, req *model.BusinessRequest, storeId int) (*model.BusinessResponse, error)
+	}
+	ISrvRespHandler interface {
+		Handle(ctx context.Context, req *model.BusinessResponse) error
 	}
 	// ITaskDispatcher 任务调度接口
 	ITaskDispatcher interface {
-		Register(action consts.Action, handler ITaskHandler)
-		Dispatch(ctx context.Context, req *model.BusinessRequest, storeId int) (*model.BusinessResponse, error)
-	}
-
-	IStoreTask interface {
-		DeleteExpiredTasks(ctx context.Context) error
+		RegisterSrvReqHandler(action consts.Action, handler ISrvReqHandler)
+		DispatchSrvReq(ctx context.Context, req *model.BusinessRequest, storeId int) (*model.BusinessResponse, error)
+		RegisterSrvRespHandler(action consts.Action, handler ISrvRespHandler)
+		DispatchSrvResp(ctx context.Context, req *model.BusinessResponse) error
 	}
 )
 

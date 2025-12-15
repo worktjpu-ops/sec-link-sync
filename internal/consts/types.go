@@ -21,11 +21,12 @@ const (
 type Action int
 
 const (
-	ActionSyncTest       Action = 1  // 测试动作
-	ActionSyncUnits      Action = 10 // 同步单位动作
-	ActionSyncEmployee   Action = 11 // 同步员工动作
-	ActionSyncStoreHouse Action = 12 // 同步仓库动作
-	ActionSyncProduct    Action = 13 // 同步商品动作
+	ActionSyncTest      Action = 1  // 测试动作
+	ActionSyncCustomer  Action = 10 // 同步单位动作
+	ActionSyncEmployee  Action = 11 // 同步员工动作
+	ActionSyncWareHouse Action = 12 // 同步仓库动作
+	ActionSyncProduct   Action = 13 // 同步商品动作
+	ActionCreateXsdDft  Action = 20 // 创建xsd草稿动作
 
 	ActionTest Action = 10001 // 测试动作
 )
