@@ -18,6 +18,7 @@ type Message struct {
 // AuthRequest 认证请求
 type AuthRequest struct {
 	StoreID int `json:"store_id"`
+	CliID   int `json:"cli_id"`
 }
 
 // AuthResponse 认证响应

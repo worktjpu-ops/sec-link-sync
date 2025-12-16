@@ -14,7 +14,7 @@ func NewSyncWarehouseHandler() *SyncWarehouseHandler {
 	return &SyncWarehouseHandler{}
 }
 
-func (t *SyncWarehouseHandler) Handle(ctx context.Context, req *model.BusinessRequest, storeId int) (*model.BusinessResponse, error) {
+func (t *SyncWarehouseHandler) Handle(ctx context.Context, req *model.BusinessRequest, auth *model.Auth) (*model.BusinessResponse, error) {
 	resp := &model.BusinessResponse{
 		UUID:   req.UUID,
 		Action: req.Action,

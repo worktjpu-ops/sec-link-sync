@@ -38,6 +38,7 @@ type YLConn struct {
 func NewYLConn(ctx context.Context, conn net.Conn) *YLConn {
 	auth := &model.Auth{
 		StoreId: g.Cfg().MustGet(ctx, "server.auth.store_id").Int(),
+		CliId:   g.Cfg().MustGet(ctx, "server.auth.cli_id").Int(),
 		Ak:      g.Cfg().MustGet(ctx, "server.auth.ak").String(),
 		Sk:      g.Cfg().MustGet(ctx, "server.auth.sk").String(),
 	}
@@ -109,6 +110,7 @@ func (c *YLConn) Start() error {
 func (c *YLConn) toAuthenticate() error {
 	authReq := model.AuthRequest{
 		StoreID: c.auth.StoreId, // 应该从配置获取
+		CliID:   c.auth.CliId,   // 应该从配置获取
 	}
 
 	return c.handler.SendMessage(c.conn, consts.AuthType, authReq)
@@ -281,7 +283,7 @@ func (c *YLConn) HandleSrvReq(msg *model.Message) error {
 	g.Log().Infof(c.ctx, "[Handler] Client business: %+v", businessReq)
 
 	// 调用回调函数处理业务逻辑
-	resp, err := service.Callback().HandleSrvReq(c.ctx, businessReq, c.auth.StoreId)
+	resp, err := service.Callback().HandleSrvReq(c.ctx, businessReq, c.auth)
 	if err != nil {
 		g.Log().Errorf(c.ctx, "[Handler] Business request failed: %v", err)
 	}

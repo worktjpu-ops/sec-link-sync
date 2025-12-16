@@ -26,7 +26,7 @@ func NewCallback() *sCallback {
 	return &sCallback{}
 }
 
-func (s *sCallback) HandleSrvReq(ctx context.Context, req *model.BusinessRequest, storeId int) (*model.BusinessResponse, error) {
+func (s *sCallback) HandleSrvReq(ctx context.Context, req *model.BusinessRequest, auth *model.Auth) (*model.BusinessResponse, error) {
 	out := &model.BusinessResponse{
 		UUID:   req.UUID,
 		Action: req.Action,
@@ -42,7 +42,8 @@ func (s *sCallback) HandleSrvReq(ctx context.Context, req *model.BusinessRequest
 		if res == nil {
 			task := do.StoreTask{
 				TaskId:     req.UUID,
-				StoreId:    storeId,
+				StoreId:    auth.StoreId,
+				CliId:      auth.CliId,
 				TaskAction: req.Action,
 				TaskData:   gconv.String(req.Data),
 				Req:        gconv.String(req),
@@ -56,7 +57,7 @@ func (s *sCallback) HandleSrvReq(ctx context.Context, req *model.BusinessRequest
 			}
 		}
 		// todo 处理任务, 这里可以根据任务操作进行不同的处理
-		resp, err := service.TaskDispatcher().DispatchSrvReq(ctx, req, storeId)
+		resp, err := service.TaskDispatcher().DispatchSrvReq(ctx, req, auth)
 		if err != nil {
 			return err
 		}

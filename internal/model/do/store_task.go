@@ -15,6 +15,7 @@ type StoreTask struct {
 	Id         interface{} //
 	TaskId     interface{} //
 	StoreId    interface{} //
+	CliId      interface{} //
 	TaskAction interface{} //
 	TaskData   interface{} //
 	Req        interface{} //

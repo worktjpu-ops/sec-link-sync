@@ -7,6 +7,7 @@ server:
     timeout: 300             # 签名超时（秒）
   auth:
     store_id: 1060
+    cli_id: 1000
     ak: "cc179fc0-204b-4b70-84ac-d5fdbcb20037"
     sk: "45b4ec84-7299-4627-8ec0-616b9e0fc6ce"
 

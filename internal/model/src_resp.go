@@ -30,13 +30,13 @@ type Employee struct {
 	UName     string `json:"name"                orm:"u_Name"           ` //
 }
 type Product struct {
-	SId       int     `json:"s_id"                orm:"s_ID"             `    //
-	SFullid   string  `json:"f_id"                orm:"s_FullID"         `    //
-	SParentid string  `json:"p_id"                orm:"s_ParentID"       `    //
-	UCode     string  `json:"code"                orm:"u_Code"           `    //
-	UName     string  `json:"name"                orm:"u_Name"           `    //
-	Spec      string  `json:"spec"                orm:"ProdSpec"            ` //
-	Units     []*Unit `json:"units"               orm:"-"                `    //
+	SId       int     `json:"s_id"                orm:"s_ID"             ` //
+	SFullid   string  `json:"f_id"                orm:"s_FullID"         ` //
+	SParentid string  `json:"p_id"                orm:"s_ParentID"       ` //
+	UCode     string  `json:"code"                orm:"u_Code"           ` //
+	UName     string  `json:"name"                orm:"u_Name"           ` //
+	Spec      string  `json:"spec"                orm:"ProdSpec"         ` //
+	Units     []*Unit `json:"units"               orm:"-"                ` //
 }
 
 // Unit 单位

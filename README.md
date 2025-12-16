@@ -23,6 +23,7 @@ CREATE TABLE [dbo].[df_store_task] (
     [id]           INT IDENTITY(1,1) NOT NULL,
     [task_id]      VARCHAR(100) NOT NULL,
     [store_id]     INT NOT NULL,
+    [cli_id]     INT NOT NULL,
     [task_action]  SMALLINT NOT NULL DEFAULT 0,
     -- 核心修正：TEXT → NVARCHAR(MAX)（支持默认值、Unicode、驱动正确识别）
     [task_data]    NVARCHAR(MAX) NOT NULL DEFAULT '{}',

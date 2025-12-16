@@ -8,7 +8,7 @@ import (
 
 type (
 	ICallback interface {
-		HandleSrvReq(ctx context.Context, req *model.BusinessRequest, storeId int) (*model.BusinessResponse, error)
+		HandleSrvReq(ctx context.Context, req *model.BusinessRequest, auth *model.Auth) (*model.BusinessResponse, error)
 		HandleSrvResp(ctx context.Context, req *model.BusinessResponse) error
 	}
 
@@ -18,7 +18,7 @@ type (
 
 	// ISrvReqHandler 任务处理接口
 	ISrvReqHandler interface {
-		Handle(ctx context.Context, req *model.BusinessRequest, storeId int) (*model.BusinessResponse, error)
+		Handle(ctx context.Context, req *model.BusinessRequest, auth *model.Auth) (*model.BusinessResponse, error)
 	}
 	ISrvRespHandler interface {
 		Handle(ctx context.Context, req *model.BusinessResponse) error
@@ -26,7 +26,7 @@ type (
 	// ITaskDispatcher 任务调度接口
 	ITaskDispatcher interface {
 		RegisterSrvReqHandler(action consts.Action, handler ISrvReqHandler)
-		DispatchSrvReq(ctx context.Context, req *model.BusinessRequest, storeId int) (*model.BusinessResponse, error)
+		DispatchSrvReq(ctx context.Context, req *model.BusinessRequest, auth *model.Auth) (*model.BusinessResponse, error)
 		RegisterSrvRespHandler(action consts.Action, handler ISrvRespHandler)
 		DispatchSrvResp(ctx context.Context, req *model.BusinessResponse) error
 	}

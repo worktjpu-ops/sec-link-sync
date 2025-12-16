@@ -34,12 +34,12 @@ func (s *sTaskDispatcher) RegisterSrvReqHandler(action consts.Action, handler se
 	s.mp[action] = handler
 }
 
-func (s *sTaskDispatcher) DispatchSrvReq(ctx context.Context, req *model.BusinessRequest, storeId int) (*model.BusinessResponse, error) {
+func (s *sTaskDispatcher) DispatchSrvReq(ctx context.Context, req *model.BusinessRequest, auth *model.Auth) (*model.BusinessResponse, error) {
 	handler, ok := s.mp[req.Action]
 	if !ok {
 		return nil, gerror.New("action not supported")
 	}
-	return handler.Handle(ctx, req, storeId)
+	return handler.Handle(ctx, req, auth)
 }
 func (s *sTaskDispatcher) RegisterSrvRespHandler(action consts.Action, handler service.ISrvRespHandler) {
 	s.mp2[action] = handler

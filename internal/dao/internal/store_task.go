@@ -23,6 +23,7 @@ type StoreTaskColumns struct {
 	Id         string //
 	TaskId     string //
 	StoreId    string //
+	CliId      string //
 	TaskAction string //
 	TaskData   string //
 	Req        string //
@@ -39,6 +40,7 @@ var storeTaskColumns = StoreTaskColumns{
 	Id:         "id",
 	TaskId:     "task_id",
 	StoreId:    "store_id",
+	CliId:      "cli_id",
 	TaskAction: "task_action",
 	TaskData:   "task_data",
 	Req:        "req",

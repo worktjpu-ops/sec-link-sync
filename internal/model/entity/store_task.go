@@ -15,6 +15,7 @@ type StoreTask struct {
 	Id         int               `json:"id"          orm:"id"          ` //
 	TaskId     string            `json:"task_id"     orm:"task_id"     ` //
 	StoreId    int               `json:"store_id"    orm:"store_id"    ` //
+	CliId      int               `json:"cli_id"      orm:"cli_id"      ` //
 	TaskAction consts.Action     `json:"task_action" orm:"task_action" ` // 任务操作
 	TaskData   *gjson.Json       `json:"task_data"   orm:"task_data"   ` // 任务数据
 	Req        *gjson.Json       `json:"req"         orm:"req"         ` // 请求数据
