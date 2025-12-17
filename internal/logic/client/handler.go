@@ -1,8 +1,9 @@
 package client
 
 import (
-	"bufio"
+	"bytes"
 	"context"
+	"encoding/binary"
 	"encoding/json"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
@@ -33,6 +34,50 @@ func NewHandler(ctx context.Context, signer crypto.Signer, auth *model.Auth) *Cl
 	}
 }
 
+func (h *ClientHandler) write(conn net.Conn, data []byte) error {
+	g.Log().Infof(h.ctx, "[Handler] Server send message: %d %s", len(data), string(data))
+	//  生成长度前缀（4 字节，大端）
+	lenBuf := make([]byte, 4)
+	binary.BigEndian.PutUint32(lenBuf, uint32(len(data)))
+
+	// 发送消息
+
+	b := bytes.Buffer{}
+	b.Write(lenBuf)
+	b.Write(data)
+
+	_, err := conn.Write(b.Bytes())
+	if err != nil {
+		return gerror.Wrap(err, "failed to send message")
+	}
+	return nil
+}
+
+func (h *ClientHandler) read(conn net.Conn) ([]byte, error) {
+	lenBuf := make([]byte, 4)
+	n, err := conn.Read(lenBuf) // 必须读满 4 字节，否则报错
+	if err != nil {
+		return nil, gerror.Wrap(err, "read length prefix failed")
+	}
+	if n != 4 {
+		return nil, gerror.Newf("invalid length prefix: read %d bytes, expect 4", n)
+	}
+	dataLen := binary.BigEndian.Uint32(lenBuf)
+	if dataLen == 0 || dataLen > 1024*1024 { // 限制最大 1MB，防止恶意攻击
+		return nil, gerror.Newf("invalid data length: %d", dataLen)
+	}
+	dataBuf := make([]byte, dataLen)
+	n, err = conn.Read(dataBuf)
+	if err != nil {
+		return nil, gerror.Wrap(err, "read json data failed")
+	}
+	if n != int(dataLen) {
+		return nil, gerror.Newf("incomplete data: read %d bytes, expect %d", n, dataLen)
+	}
+
+	return dataBuf, nil
+}
+
 // SendMessage 发送消息
 func (h *ClientHandler) SendMessage(conn net.Conn, msgType consts.MessageType, body interface{}) error {
 	msg, err := h.NewMessage(h.auth.Ak, msgType, body)
@@ -50,26 +95,18 @@ func (h *ClientHandler) SendMessage(conn net.Conn, msgType consts.MessageType, b
 		return gerror.Wrap(err, "failed to marshal message")
 	}
 
-	g.Log().Infof(h.ctx, "[Handler] Server send message: %s", string(data))
-	// 发送消息
-	writer := bufio.NewWriter(conn)
-	_, err = writer.WriteString(string(data) + "\n")
-	if err != nil {
-		return gerror.Wrap(err, "failed to send message")
-	}
-	return writer.Flush()
+	return h.write(conn, data)
 }
 
 // ReceiveMessage 接收消息
 func (h *ClientHandler) ReceiveMessage(conn net.Conn) (*model.Message, error) {
-	reader := bufio.NewReader(conn)
-	data, err := reader.ReadString('\n')
+	data, err := h.read(conn)
 	if err != nil {
 		return nil, gerror.Wrap(err, "failed to read message")
 	}
 
 	var msg model.Message
-	if err := json.Unmarshal([]byte(data), &msg); err != nil {
+	if err := json.Unmarshal(data, &msg); err != nil {
 		return nil, gerror.Wrap(err, "failed to unmarshal message")
 	}
 
