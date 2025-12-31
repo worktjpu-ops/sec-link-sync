@@ -9,6 +9,7 @@ import (
 	"defu.com/tunnel/internal/model/entity"
 	"defu.com/tunnel/internal/service"
 	"fmt"
+	"github.com/gogf/gf/v2/container/gvar"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/shopspring/decimal"
@@ -73,7 +74,7 @@ func (s *sBill) GetBillSN(ctx context.Context, billType int, billDate string, em
 		return sn, err
 	}
 	if billSnDayEntity == nil {
-		_, err = dao.Billsnday.Ctx(ctx).Data(do.Billsnday{Counttype: 0, Billtype: billType, Billdate: billDate, Billcount: 1}).Insert()
+		_, err = dao.Billsnday.Ctx(ctx).Data(do.Billsnday{Counttype: 0, Billtype: billType, Billdate: billDate, Billcount: 2}).Insert()
 		if err != nil {
 			return sn, err
 		}
@@ -90,7 +91,23 @@ func (s *sBill) GetBillSN(ctx context.Context, billType int, billDate string, em
 	}
 	return sn, nil
 }
+func (s *sBill) GetUser(ctx context.Context, empID int) (*entity.Users, error) {
+	var userEntity *entity.Users
+	err := dao.Users.Ctx(ctx).Where(dao.Users.Columns().EmpId, empID).Scan(&userEntity)
+	if err != nil {
+		return nil, err
+	}
+	if userEntity == nil {
+		return nil, gerror.Newf("user not found, empID: %v", empID)
+	}
+	return userEntity, nil
+}
 func (s *sBill) ModBillXSDdftMaster(ctx context.Context, in *do.Masterbilldft) (*model.ModBillXSDdftMasterOutput, error) {
+	// 1. 获取用户信息
+	userEntity, err := s.GetUser(ctx, gvar.New(in.EmpId).Int())
+	if err != nil {
+		return nil, err
+	}
 	var out *model.ModBillXSDdftMasterOutput
 	res, err := g.DB().Query(ctx, `
 		declare @O_BillID int,@O_Re int,@O_Mess varchar(500);
@@ -153,6 +170,10 @@ func (s *sBill) ModBillXSDdftMaster(ctx context.Context, in *do.Masterbilldft) (
 			@Item2=?,
 			@Item3=?,
 
+			@Thirdpayment=?,
+			@ThirdPaymentMoney=?,
+			@ItemBillNO=?,
+
 			@BillID=@O_BillID OUTPUT,
 			@Re=@O_Re OUTPUT,
 			@Mess=@O_Mess OUTPUT ;
@@ -160,14 +181,16 @@ func (s *sBill) ModBillXSDdftMaster(ctx context.Context, in *do.Masterbilldft) (
 	`, in.SId, in.Billsn, in.SSyb, in.Billtype, in.Billdate, in.Billtime, in.Billdatetime, in.Operdate, in.Billstate,
 		in.YhDiscount, in.YhMoney, in.UnitId, in.SinId, in.EmpId, in.Remark, in.Abst, in.Summoney, in.Sumdismoney, in.Sumtaxmoney, in.Sumnumber,
 		nil, 0, nil, 0, 0, 0, nil, nil, nil, 0, nil, nil, nil, 0, 0, 0,
-		in.EmpId, -1, 0, in.Guid,
+		userEntity.SId, -1, 0, in.Guid,
 		nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil,
+		nil, nil, nil,
 	)
 	if err != nil {
 		return out, err
 	}
+	g.Log().Infof(ctx, "ModBillXSDdftMaster: %+v", res)
 	if res.IsEmpty() {
-		return out, gerror.New("BillID is empty")
+		return out, gerror.New("ModBillXSDdftMaster result is empty")
 	}
 
 	out = &model.ModBillXSDdftMasterOutput{
@@ -213,6 +236,8 @@ func (s *sBill) ModBillXSDdftList1(ctx context.Context, in *do.Listsaledft) (*mo
 			@Prod_DDID=?,  
 			@Prod_DDBillID=?,  
 			@Remark1=?,  
+
+			@Prod_Number2=?,  
 			--最后返回单据ID
 			@Re=@O_Re OUTPUT,
 			@Mess=@O_Mess OUTPUT ;
@@ -221,12 +246,14 @@ func (s *sBill) ModBillXSDdftList1(ctx context.Context, in *do.Listsaledft) (*mo
 		in.ProdMoney, in.PdwRatio, in.PdwNum, in.Discount, in.Disprice, in.Dismoney, in.Dismoney0,
 		in.Tax, in.Taxprice, in.Taxmoney, in.Taxmoney0,
 		0, in.Remark, in.Costprice, nil, nil, -1, -1, "",
+		nil,
 	)
 	if err != nil {
 		return out, err
 	}
+	g.Log().Infof(ctx, "ModBillXSDdftList1: %+v", res)
 	if res.IsEmpty() {
-		return out, gerror.New("BillID is empty")
+		return out, gerror.New("ModBillXSDdftList1 result is empty")
 	}
 
 	out = &model.ModBillXSDdftList1Output{

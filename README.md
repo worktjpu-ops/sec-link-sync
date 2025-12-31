@@ -56,4 +56,5 @@ gf gen dao -l "mssql:fy:a@12345678@tcp(106.53.201.152:1433)/UCdfsp?" -t ListSale
 
 gf gen dao -l "mssql:fy:a@12345678@tcp(106.53.201.152:1433)/UCdfsp?" -t BillSNDay -j Snake
 gf gen dao -l "mssql:fy:a@12345678@tcp(106.53.201.152:1433)/UCdfsp?" -t BillType -j Snake
+gf gen dao -l "mssql:fy:a@12345678@tcp(106.53.201.152:1433)/UCdfsp?" -t Users -j Snake
 ```

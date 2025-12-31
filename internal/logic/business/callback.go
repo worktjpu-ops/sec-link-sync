@@ -55,6 +55,15 @@ func (s *sCallback) HandleSrvReq(ctx context.Context, req *model.BusinessRequest
 			if err != nil {
 				return err
 			}
+		} else {
+			if res.Status == consts.TaskStatusProcessed {
+				g.Log().Errorf(ctx, "[Callback] task %v has been processed, ignore", req.UUID)
+				err = res.Resp.Scan(&out)
+				if err != nil {
+					return err
+				}
+				return nil
+			}
 		}
 		// todo 处理任务, 这里可以根据任务操作进行不同的处理
 		resp, err := service.TaskDispatcher().DispatchSrvReq(ctx, req, auth)
@@ -64,10 +73,7 @@ func (s *sCallback) HandleSrvReq(ctx context.Context, req *model.BusinessRequest
 		out = resp
 		// 更新任务响应数据
 		data := &do.StoreTask{
-			Resp: gconv.String(model.BusinessResponse{
-				Status:  out.Status,
-				Message: out.Message,
-			}),
+			Resp:   gconv.String(resp),
 			RespAt: gtime.Now(),
 			Status: out.Status,
 		}

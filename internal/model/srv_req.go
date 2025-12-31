@@ -13,6 +13,7 @@ type CreateXsdDftTaskData struct {
 	GUID     string            `json:"guid"`      // 单据GUID
 	BillDate string            `json:"bill_date"` // 单据日期
 	BillTime string            `json:"bill_time"` // 单据时间
+	BillSN   string            `json:"bill_sn"`   // 单据编号
 	UnitID   int               `json:"unit_id"`   // 来往单位
 	EmpID    int               `json:"emp_id"`    // 经办人
 	StoreID  int               `json:"store_id"`  // 出库仓库

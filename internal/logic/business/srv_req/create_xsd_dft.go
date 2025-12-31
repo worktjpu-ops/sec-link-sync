@@ -33,11 +33,12 @@ func (t *CreateXsdDftHandler) Handle(ctx context.Context, req *model.BusinessReq
 		return nil, err
 	}
 	billType := 1 // 销售单
-	billSN, err := service.Bill().GetBillSN(ctx, billType, taskData.BillDate, taskData.EmpID)
-	if err != nil {
-		resp.Message = err.Error()
-		return nil, err
-	}
+	billSN := taskData.BillSN
+	//billSN, err := service.Bill().GetBillSN(ctx, billType, taskData.BillDate, taskData.EmpID)
+	//if err != nil {
+	//	resp.Message = err.Error()
+	//	return nil, err
+	//}
 	sumMoney := decimal.NewFromFloat(0)
 	sumNumber := decimal.NewFromFloat(0)
 
@@ -120,6 +121,9 @@ func (t *CreateXsdDftHandler) Handle(ctx context.Context, req *model.BusinessReq
 			return nil, err
 		}
 		g.Log().Infof(ctx, "ModBillXSDdftList1: %+v", xsdDftListOutput)
+	}
+	resp.Data = g.Map{
+		"billSN": billSN,
 	}
 	resp.Status = consts.TaskStatusProcessed
 	resp.Message = "success"
