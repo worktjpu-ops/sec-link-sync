@@ -32,3 +32,13 @@ image.push: image
 restart: image
 	@docker compose -f $(DOCKER_COMPOSE) up -d $(SERVER_NAME) --build --remove-orphans --detach --force-recreate
 
+.PHONY: win
+win:
+	@rm -rf ./target/*
+	@mkdir -p ./target/client/manifest/
+	@mkdir -p ./target/client/resource/
+	@cp -fa ./manifest/config ./target/client/manifest/
+	@cp -fa ./resource/i18n ./target/client/resource/
+	go build -ldflags="-w -s" -o ./target/client/df.exe ./win/main.go
+	cd ./target/;tar -czvf client.tar.gz ./client/*;cd -
+

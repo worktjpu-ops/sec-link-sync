@@ -36,12 +36,7 @@ type YLConn struct {
 
 // NewYLConn 创建新的客户端
 func NewYLConn(ctx context.Context, conn net.Conn) *YLConn {
-	auth := &model.Auth{
-		StoreId: g.Cfg().MustGet(ctx, "server.auth.store_id").Int(),
-		CliId:   g.Cfg().MustGet(ctx, "server.auth.cli_id").Int(),
-		Ak:      g.Cfg().MustGet(ctx, "server.auth.ak").String(),
-		Sk:      g.Cfg().MustGet(ctx, "server.auth.sk").String(),
-	}
+	auth := GetAuth(ctx)
 
 	signer := crypto.NewHMACSigner()
 	handler := NewHandler(ctx, signer, auth)

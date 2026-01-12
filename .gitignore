@@ -21,3 +21,5 @@ manifest/output/
 *.exe
 tmp/
 bin
+.env
+target/*

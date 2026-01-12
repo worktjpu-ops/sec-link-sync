@@ -58,3 +58,38 @@ gf gen dao -l "mssql:fy:a@12345678@tcp(106.53.201.152:1433)/UCdfsp?" -t BillSNDa
 gf gen dao -l "mssql:fy:a@12345678@tcp(106.53.201.152:1433)/UCdfsp?" -t BillType -j Snake
 gf gen dao -l "mssql:fy:a@12345678@tcp(106.53.201.152:1433)/UCdfsp?" -t Users -j Snake
 ```
+
+```shell
+# windows 打包、
+make win
+```
+
+# windows部署
+1. 解压 client.tar.gz 到目标目录
+2. 配置 manifest/config/config.yaml
+   - server.address: "ylian_tunnel:8808"
+   - server.service_name: "DfClient"
+   - server.auth.store_id: 1060
+   - server.auth.cli_id: 1000
+   - server.auth.ak: "10000000000000000000000000000000"
+   - server.auth.sk: "10000000000000000000000000000000"
+
+3. 安装服务，管理员打开powershell
+   ```shell
+   .\df.exe install
+   .\df.exe start
+   ```
+4. 查看服务状态
+   ```shell
+   Get-Service DfClient
+   ```
+   
+5. 查看服务日志
+   ```shell
+    Get-Content -Path .\logs\2026-01-13.log -Wait
+   ```
+6. 停止服务
+   ```shell
+   .\df.exe stop
+   .\df.exe uninstall
+   ```
