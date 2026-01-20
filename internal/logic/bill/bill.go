@@ -267,7 +267,7 @@ func (s *sBill) ModBillXSDdftList1(ctx context.Context, in *do.Listsaledft) (*mo
 func (s *sBill) GetBaseUnitRate(ctx context.Context, in *model.XsdDftSaleItem) (*model.BaseUnitRate, error) {
 	var out *model.BaseUnitRate
 	err := g.Model("a_vw_ProdDwPrice").As("vw").Ctx(ctx).Safe().
-		InnerJoin("Storage", "s", "s.Prod_ID = vw.s_id").
+		LeftJoin("Storage", "s", "s.Prod_ID = vw.s_id").
 		Where("vw.s_id", in.ProdID).
 		Where("vw.ProdDw", in.ProdDw).
 		Fields("vw.Ratio,s.CostPrice").

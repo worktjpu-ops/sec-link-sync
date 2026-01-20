@@ -19,6 +19,7 @@ type CreateXsdDftTaskData struct {
 	StoreID  int               `json:"store_id"`  // 出库仓库
 	Abst     string            `json:"abst"`      // 摘要
 	OrderID  string            `json:"order_id"`  // 订单ID
+	BillID   string            `json:"bill_id"`   // 出库单
 	Remark   string            `json:"remark"`
 	Items    []*XsdDftSaleItem `json:"items"` // 商品列表
 }

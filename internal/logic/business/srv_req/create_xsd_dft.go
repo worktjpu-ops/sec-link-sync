@@ -3,6 +3,7 @@ package srv_req
 import (
 	"context"
 	"defu.com/tunnel/internal/consts"
+	"defu.com/tunnel/internal/dao"
 	"defu.com/tunnel/internal/model"
 	"defu.com/tunnel/internal/model/do"
 	"defu.com/tunnel/internal/service"
@@ -34,11 +35,7 @@ func (t *CreateXsdDftHandler) Handle(ctx context.Context, req *model.BusinessReq
 	}
 	billType := 1 // 销售单
 	billSN := taskData.BillSN
-	//billSN, err := service.Bill().GetBillSN(ctx, billType, taskData.BillDate, taskData.EmpID)
-	//if err != nil {
-	//	resp.Message = err.Error()
-	//	return nil, err
-	//}
+
 	sumMoney := decimal.NewFromFloat(0)
 	sumNumber := decimal.NewFromFloat(0)
 
@@ -80,6 +77,15 @@ func (t *CreateXsdDftHandler) Handle(ctx context.Context, req *model.BusinessReq
 	if g.IsEmpty(billId) {
 		resp.Message = "BillID is empty"
 		return nil, gerror.New(resp.Message)
+	}
+	if !g.IsEmpty(taskData.BillID) {
+		_, err = dao.Masterbilldft.Ctx(ctx).
+			Where(dao.Masterbilldft.Columns().SId, billId).
+			Data(&do.Masterbilldft{Userordersn: taskData.BillID}).Update()
+		if err != nil {
+			resp.Message = err.Error()
+			return nil, gerror.Wrap(err, "update user_order_sn")
+		}
 	}
 	g.Log().Infof(ctx, "ModBillXSDdftMaster: %+v", xsdDftMasterOutput)
 	for _, item := range taskData.Items {
